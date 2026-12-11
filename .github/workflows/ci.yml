@@ -11,6 +11,8 @@ on:
     paths-ignore:
       - "docs/**"
       - "**.md"
+      - "fastlane/**"
+      - ".github/workflows/testflight.yml"
   workflow_dispatch:
 
 concurrency:

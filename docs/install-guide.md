@@ -27,10 +27,19 @@ The same free path as Kinbir. You need SideStore already set up on your iPhone.
 
 ## Later: TestFlight
 
-When you have the paid Apple Developer account, add the same 8 secrets Kinbir uses to the
-`names-of-jesus` repo (Settings, Secrets and variables, Actions): `ASC_KEY_ID`, `ASC_ISSUER_ID`,
-`ASC_KEY_P8_BASE64`, `APPLE_TEAM_ID`, `MATCH_GIT_URL`, `MATCH_PASSWORD`,
-`MATCH_GIT_BASIC_AUTHORIZATION` and `BUNDLE_ID` (set to the app's bundle identifier). Create the app
-in App Store Connect with that bundle identifier, and the full version as a non-consumable product
-with the identifier in `Core/AppConfig.swift`. Then run the **TestFlight** workflow from the Actions
-tab. This workflow is adapted from Kinbir's and has not been run for this app yet.
+This needs the paid Apple Developer account. Add these 7 secrets to the `names-of-jesus` repo
+(Settings, Secrets and variables, Actions):
+
+| Secret | What it is |
+|--------|------------|
+| `APPLE_TEAM_ID` | Your Team ID, from the Membership page of developer.apple.com |
+| `ASC_KEY_ID` | The Key ID of an App Store Connect API key (Users and Access, Integrations) with the App Manager role |
+| `ASC_ISSUER_ID` | The Issuer ID shown above the list of keys |
+| `ASC_KEY_P8` | The whole text of the `.p8` file you download for that key (it can be downloaded once only) |
+| `MATCH_GIT_URL` | The https address of an empty private GitHub repo that will hold the signing certificates |
+| `MATCH_PASSWORD` | A password you invent. It locks the certificates. Keep a copy. |
+| `MATCH_GIT_TOKEN` | A GitHub token that can read and write that certificates repo |
+
+Create the app in App Store Connect with the bundle identifier in `Core/AppConfig.swift`, and the
+full version as a non-consumable product with the product identifier in the same file. Then run the
+**TestFlight** workflow from the Actions tab. This workflow has not been run for this app yet.
