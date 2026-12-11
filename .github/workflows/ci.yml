@@ -1,0 +1,216 @@
+# Every push:
+#   1. "logic" (Linux, cheap): the logic tests, and the placeholder sound for any clip that is still missing.
+#   2. "app" (Mac): builds an unsigned NamesOfJesus.ipa and attaches it to the run.
+# The simulator tests are the expensive part (GitHub counts each Mac minute as 10). They run when this
+# workflow is started by hand from the Actions tab, or when the commit message contains [tests].
+# The .ipa is unsigned. SideStore signs it with your free Apple ID when you install it.
+name: CI
+
+on:
+  push:
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+      - "fastlane/**"
+      - ".github/workflows/testflight.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Logic tests
+        run: swift test 2>&1 | grep -vE "^\[|Test Case .* (started|passed)" | tail -60; exit ${PIPESTATUS[0]}
+
+      - name: Reuse placeholder sound from an earlier run
+        id: sound
+        uses: actions/cache@v4
+        with:
+          path: placeholder-audio
+          key: placeholder-audio-${{ hashFiles('Resources/names-of-jesus-v10.csv', 'tools/make_audio/**') }}
+
+      - name: Make placeholder sound
+        if: steps.sound.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
+          python3 tools/make_audio/make_audio.py make --provider placeholder --out placeholder-audio
+
+      - name: Check the sound
+        run: |
+          python3 tools/make_audio/make_audio.py plan
+          python3 tools/make_audio/make_audio.py check --fast
+          python3 tools/make_audio/make_audio.py check --fast --out placeholder-audio
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: placeholder-audio
+          path: placeholder-audio
+          retention-days: 3
+
+  app:
+    needs: logic
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      RUN_TESTS: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: placeholder-audio
+          path: placeholder-audio
+
+      - name: Fill in the clips that have no real sound yet
+        run: |
+          rsync -a --ignore-existing placeholder-audio/ Resources/audio/
+          find Resources/audio -name "*.m4a" | wc -l
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned app (Release)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project NamesOfJesus.xcodeproj \
+            -scheme NamesOfJesus \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/NamesOfJesus.xcarchive \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            > build.log 2>&1 || (grep -E "error:" build.log | sort -u | head -80; tail -40 build.log; exit 1)
+          grep -E "warning:" build.log | sort -u | head -30 || true
+
+      - name: Package NamesOfJesus.ipa
+        run: |
+          APP=build/NamesOfJesus.xcarchive/Products/Applications/NamesOfJesus.app
+          test -d "$APP" || { echo "::error::NamesOfJesus.app not found in archive"; exit 1; }
+          mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../NamesOfJesus.ipa Payload)
+          ls -lh build/NamesOfJesus.ipa
+
+      - name: Upload NamesOfJesus.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: NamesOfJesus-build-${{ github.run_number }}
+          path: build/NamesOfJesus.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Pick a simulator
+        if: env.RUN_TESTS == 'true'
+        run: |
+          UDID=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          echo "Using simulator $UDID"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+
+      - name: Run unit tests on simulator
+        if: env.RUN_TESTS == 'true'
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project NamesOfJesus.xcodeproj \
+            -scheme NamesOfJesus \
+            -destination "id=$SIM_UDID" \
+            > test.log 2>&1 || (grep -E "error:|failed|XCTAssert" test.log | sort -u | head -80; tail -60 test.log; exit 1)
+          grep -E "Executed .* tests" test.log | tail -3
+
+      - name: Run screen tests on simulator
+        if: env.RUN_TESTS == 'true'
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project NamesOfJesus.xcodeproj \
+            -scheme NamesOfJesusUITests \
+            -destination "id=$SIM_UDID" \
+            -retry-tests-on-failure -test-iterations 2 \
+            -resultBundlePath build/ui-tests.xcresult \
+            > uitest.log 2>&1 || (grep -E "error:|failed|did not appear|XCTAssert" uitest.log | sort -u | head -80; tail -80 uitest.log; exit 1)
+          grep -E "Executed .* tests" uitest.log | tail -3
+
+      - name: Save pictures of the screens
+        if: always() && env.RUN_TESTS == 'true'
+        run: |
+          mkdir -p build/screenshots
+          xcrun xcresulttool export attachments --path build/ui-tests.xcresult --output-path build/screenshots || true
+          ls build/screenshots | head -50
+
+      # A short film of the real app with its light moving: the Pray screen, then the player.
+      - name: Film the app
+        if: always() && env.RUN_TESTS == 'true'
+        run: |
+          xcrun simctl terminate "$SIM_UDID" com.geni.namesofjesus || true
+          xcrun simctl launch "$SIM_UDID" com.geni.namesofjesus -demo -uiTestFull || exit 0
+          sleep 1
+          xcrun simctl io "$SIM_UDID" recordVideo --codec h264 --force build/motion.mp4 &
+          REC=$!
+          sleep 16
+          kill -INT $REC || true
+          wait $REC || true
+          xcrun simctl terminate "$SIM_UDID" com.geni.namesofjesus || true
+          ls -la build/motion.mp4 || true
+
+      # The newest pictures are also kept on the "screens" branch, so they can be opened on GitHub from a phone.
+      - name: Put the pictures on the screens branch
+        if: always() && env.RUN_TESTS == 'true'
+        run: |
+          mkdir -p screens-out
+          python3 - <<'PY'
+          import json, os, re, shutil
+          src = "build/screenshots"
+          try:
+              tests = json.load(open(os.path.join(src, "manifest.json")))
+          except Exception:
+              tests = []
+          for t in tests:
+              for a in t.get("attachments", []):
+                  name = a.get("suggestedHumanReadableName") or ""
+                  m = re.match(r"(\d\d-[a-z-]+)", name)
+                  f = os.path.join(src, a.get("exportedFileName", ""))
+                  if m and name.endswith(".png") and os.path.isfile(f):
+                      shutil.copyfile(f, os.path.join("screens-out", m.group(1) + ".png"))
+          print(sorted(os.listdir("screens-out")))
+          PY
+          for f in screens-out/*.png; do sips -Z 1400 "$f" >/dev/null; done
+          if [ -f build/motion.mp4 ]; then cp build/motion.mp4 screens-out/motion.mp4; fi
+          cd screens-out
+          ls *.png >/dev/null 2>&1 || exit 0
+          printf '# Pictures of the screens\n\nMade by the screen tests of build ${{ github.run_number }} (commit ${{ github.sha }}).\n\n' > README.md
+          for f in *.png; do printf '## %s\n\n<img src="%s" width="320">\n\n' "${f%.png}" "$f" >> README.md; done
+          git init -q -b screens
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Pictures of the screens, build ${{ github.run_number }}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screens
+
+      - name: Upload pictures of the screens
+        if: always() && env.RUN_TESTS == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ github.run_number }}
+          path: build/screenshots
+          if-no-files-found: ignore
+          retention-days: 14
