@@ -18,7 +18,7 @@ final class PurchaseStore: ObservableObject {
     var access: Access { Access(isFull: isFull) }
 
     init() {
-        if Launch.isUITest || Launch.isUnitTest {
+        if Launch.isUITest || Launch.isUnitTest || Launch.demo {
             state = Launch.full ? .full : .free
             return
         }
