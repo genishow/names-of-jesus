@@ -38,8 +38,8 @@ struct MainView: View {
             }
             .animation(.easeInOut(duration: 0.35), value: model.tab)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // A strip of the background behind the clock, so a scrolled list does not show through it.
-            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(p.top, ignoresSafeAreaEdges: .top) }
+            // A strip of frosted glass behind the clock, so a scrolled list does not show sharply through it.
+            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(.ultraThinMaterial, ignoresSafeAreaEdges: .top) }
             if player.isActive { MiniPlayerBar() }
             TabBar()
         }
