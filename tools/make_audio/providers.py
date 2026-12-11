@@ -74,7 +74,8 @@ class OwnerAmharic:
 
     def _call(self, path, body=None):
         data = None
-        headers = {"X-Access-Code": self.code}
+        # The Kinbir server turns away requests that do not say who they are.
+        headers = {"X-Access-Code": self.code, "User-Agent": "names-of-jesus-make-audio/1.0"}
         if body is not None:
             data = json.dumps(dict(body, access_code=self.code)).encode("utf-8")
             headers["Content-Type"] = "application/json"
