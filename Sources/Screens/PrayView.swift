@@ -55,6 +55,7 @@ struct PrayView: View {
             }
             .overlay(alignment: .bottom) {
                 Text(settings.t(continues ? "continue" : "play_all")).font(.subheadline.weight(.medium)).foregroundStyle(p.second)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
         .buttonStyle(Pressable())

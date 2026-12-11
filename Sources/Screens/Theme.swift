@@ -125,7 +125,10 @@ enum NameFont {
 
     /// The script of a piece of text in the app's own languages: Amharic headings use Noto Serif Ethiopic.
     static func heading(_ lang: AppLanguage, _ style: Font.TextStyle = .title2) -> Font {
-        lang == .am ? .custom("NotoSerifEthiopic-SemiBold", size: UIFont.preferredFont(forTextStyle: style.uiStyle).pointSize, relativeTo: style)
+        // The size at the standard text size; `relativeTo` then grows it once with the person's text size.
+        let base = UIFont.preferredFont(forTextStyle: style.uiStyle,
+                                        compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).pointSize
+        return lang == .am ? .custom("NotoSerifEthiopic-SemiBold", size: base, relativeTo: style)
                     : .system(style, design: .serif).weight(.semibold)
     }
 }

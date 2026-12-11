@@ -30,6 +30,8 @@ struct PlayerView: View {
             if let category = player.titleCard { TitleCard(category: category).transition(.opacity) }
             if let summary = player.ended { EndCard(summary: summary, close: closeEndCard) }
         }
+        // The player is one fixed screen. Its text stops growing here so that every control stays on it.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .animation(.easeInOut(duration: 0.6), value: player.index)
         .animation(.easeInOut(duration: 0.6), value: player.titleCard)
         .animation(.easeInOut(duration: 0.6), value: player.ended != nil)
@@ -122,6 +124,7 @@ struct PlayerView: View {
             phaseLine
             if !item.meaningLeads {
                 Text(short).font(.system(.body, design: .serif)).foregroundStyle(p.text).multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
                     .id("short-\(e.id)").transition(.opacity)
             }
             Text(e.source).font(.caption).foregroundStyle(p.second).multilineTextAlignment(.center)
