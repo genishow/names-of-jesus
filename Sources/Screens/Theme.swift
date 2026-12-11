@@ -14,9 +14,10 @@ struct Palette {
 
     // The gold of Dawn is a shade deeper than the document's #A9772B, which reaches only 3.2 to 1
     // as text on the Dawn background. #8A5F1E keeps at least 4.5 to 1 on the gradient and on cards.
-    static let night = Palette(top: Color(hex: 0x0E1424), bottom: Color(hex: 0x1A2238), card: Color(hex: 0x232C47).opacity(0.7),
+    // Night is deeper and more coloured than the document's #0E1424 to #1A2238: the owner asked for a more vibrant look.
+    static let night = Palette(top: Color(hex: 0x0A0F2E), bottom: Color(hex: 0x2A1A52), card: Color(hex: 0x2A2A5E).opacity(0.62),
                                text: Color(hex: 0xF5EFE0), second: Color(hex: 0xB4BAD0), gold: Color(hex: 0xE2B866),
-                               halo: Color(hex: 0xF3D9A0).opacity(0.25), line: Color.white.opacity(0.10), isNight: true)
+                               halo: Color(hex: 0xF3D9A0).opacity(0.38), line: Color.white.opacity(0.10), isNight: true)
     static let dawn = Palette(top: Color(hex: 0xFBF6EC), bottom: Color(hex: 0xF3E7D6), card: Color.white.opacity(0.75),
                               text: Color(hex: 0x2B2118), second: Color(hex: 0x6E6152), gold: Color(hex: 0x8A5F1E),
                               halo: Color(hex: 0xF1D49A).opacity(0.45), line: Color(hex: 0x2B2118).opacity(0.10), isNight: false)
@@ -65,7 +66,7 @@ struct Card<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(p.card, in: RoundedRectangle(cornerRadius: Layout.corner, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Layout.corner, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [p.gold.opacity(0.40), p.gold.opacity(0.04), p.gold.opacity(0.20)],
+                .strokeBorder(LinearGradient(colors: [p.goldLight.opacity(0.70), p.gold.opacity(0.08), p.gold.opacity(0.40)],
                                              startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.7))
             .shadow(color: .black.opacity(p.isNight ? 0.18 : 0.06), radius: 14, y: 6)
     }
@@ -176,7 +177,8 @@ struct NameText: View {
             .multilineTextAlignment(.center)
             .lineLimit(lines)
             .minimumScaleFactor(0.25)
-            .shadow(color: glow ? p.gold.opacity(p.isNight ? 0.55 : 0.30) : .clear, radius: 16)
+            .shadow(color: glow ? p.goldLight.opacity(p.isNight ? 0.85 : 0.40) : .clear, radius: 10)
+            .shadow(color: glow ? p.gold.opacity(p.isNight ? 0.55 : 0.25) : .clear, radius: 28)
             .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
     }
 }

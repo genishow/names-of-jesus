@@ -26,8 +26,14 @@ extension Palette {
     var goldLight: Color { isNight ? Color(hex: 0xF6DC9C) : Color(hex: 0xB4863A) }
     var goldDeep: Color { isNight ? Color(hex: 0xC09345) : Color(hex: 0x6E4A14) }
     /// The two slow lights behind the screen, and the candle light that rises from the bottom.
-    var lightA: Color { isNight ? Color(hex: 0x3D4E96).opacity(0.38) : Color(hex: 0xF6D9A8).opacity(0.55) }
-    var lightB: Color { isNight ? Color(hex: 0x7A5330).opacity(0.30) : Color(hex: 0xF2C9B4).opacity(0.40) }
+    var lightA: Color { isNight ? Color(hex: 0x3F5BE0).opacity(0.55) : Color(hex: 0xFFC978).opacity(0.60) }
+    var lightB: Color { isNight ? Color(hex: 0xC2643A).opacity(0.42) : Color(hex: 0xF7A38E).opacity(0.45) }
+    var lightC: Color { isNight ? Color(hex: 0x9A3FB8).opacity(0.40) : Color(hex: 0xC9A6F0).opacity(0.32) }
+    /// The ring of coloured light that turns around the halo.
+    var aura: [Color] {
+        isNight ? [Color(hex: 0xF6C76A), Color(hex: 0xF08A6C), Color(hex: 0xB06CF0), Color(hex: 0x5C8CFF), Color(hex: 0xF6C76A)]
+                : [Color(hex: 0xE9A93C), Color(hex: 0xF08A6C), Color(hex: 0xB98AE8), Color(hex: 0xF2C45A), Color(hex: 0xE9A93C)]
+    }
     var candle: Color { isNight ? Color(hex: 0xE2B866) : Color(hex: 0xE9B96A) }
     var spark: Color { isNight ? Color(hex: 0xF8E2A8) : Color(hex: 0xC9953C) }
     var goldFill: LinearGradient {
@@ -58,13 +64,15 @@ enum Sky {
         glow(&g, x: (0.20 + 0.12 * sin(t * 0.11)) * w, y: (0.40 + 0.07 * cos(t * 0.09)) * h, radius: 0.62 * w, color: p.lightA)
         glow(&g, x: (0.82 + 0.10 * sin(t * 0.08 + 2.1)) * w, y: (0.66 + 0.08 * cos(t * 0.07 + 1.3)) * h, radius: 0.66 * w, color: p.lightB)
 
+        glow(&g, x: (0.70 + 0.14 * sin(t * 0.06 + 4.0)) * w, y: (0.16 + 0.06 * cos(t * 0.10 + 0.7)) * h, radius: 0.58 * w, color: p.lightC)
+
         // Candle light from below. It flickers a little.
-        let flicker = 0.15 + 0.03 * sin(t * 1.7) + 0.015 * sin(t * 4.3 + 1.0)
+        let flicker = 0.27 + 0.03 * sin(t * 1.7) + 0.015 * sin(t * 4.3 + 1.0)
         glow(&g, x: 0.5 * w, y: 1.04 * h, radius: 0.85 * w, color: p.candle.opacity(p.isNight ? flicker : flicker * 0.7))
 
         // Sparks that rise slowly, sway and twinkle, like dust in candle light.
-        let strength = p.isNight ? 0.85 : 0.55
-        for i in 0..<34 {
+        let strength = p.isNight ? 1.0 : 0.70
+        for i in 0..<56 {
             let speed = 0.010 + 0.018 * unit(i, 1)
             let life = (t * speed + unit(i, 2)).truncatingRemainder(dividingBy: 1)
             let sway = 0.035 * sin(t * (0.20 + 0.30 * unit(i, 4)) + Double(i))
@@ -73,8 +81,8 @@ enum Sky {
             let twinkle = 0.55 + 0.45 * sin(t * (0.6 + unit(i, 5)) + Double(i) * 1.7)
             let fade = min(1, life * 6) * min(1, (1 - life) * 3)
             let alpha = strength * twinkle * fade
-            let radius = 0.7 + 1.5 * unit(i, 6)
-            glow(&g, x: x, y: y, radius: radius * 5, color: p.spark.opacity(alpha * 0.45))
+            let radius = 0.8 + 1.7 * unit(i, 6)
+            glow(&g, x: x, y: y, radius: radius * 6, color: p.spark.opacity(alpha * 0.55))
             let dot = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
             g.fill(Path(ellipseIn: dot), with: .color(p.spark.opacity(alpha)))
         }
@@ -99,14 +107,14 @@ enum Sky {
             line.move(to: a)
             line.addLine(to: b)
             g.stroke(line,
-                     with: .linearGradient(Gradient(colors: [p.gold.opacity(0.10 + 0.32 * breath), p.gold.opacity(0)]),
+                     with: .linearGradient(Gradient(colors: [p.goldLight.opacity(0.22 + 0.55 * breath), p.gold.opacity(0)]),
                                            startPoint: a, endPoint: b),
-                     lineWidth: 0.8)
+                     lineWidth: 1.1)
         }
         let turn = t * 0.22
         let lx = cx + cos(turn) * ring
         let ly = cy + sin(turn) * ring
-        glow(&g, x: lx, y: ly, radius: 14, color: p.spark.opacity(0.75))
+        glow(&g, x: lx, y: ly, radius: 20, color: p.spark.opacity(0.9))
         g.fill(Path(ellipseIn: CGRect(x: lx - 1.6, y: ly - 1.6, width: 3.2, height: 3.2)), with: .color(p.spark))
     }
 
@@ -119,7 +127,7 @@ enum Sky {
             let phase = (t / 5.0 + Double(k) / 3.0).truncatingRemainder(dividingBy: 1)
             let radius = inner + (outer - inner) * phase
             let circle = Path(ellipseIn: CGRect(x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2))
-            g.stroke(circle, with: .color(p.gold.opacity(0.42 * (1 - phase) * min(1, phase * 5))), lineWidth: 1)
+            g.stroke(circle, with: .color(p.goldLight.opacity(0.65 * (1 - phase) * min(1, phase * 5))), lineWidth: 1.4)
         }
     }
 }
@@ -158,8 +166,16 @@ struct Halo: View {
             Circle()
                 .fill(RadialGradient(colors: [p.halo.opacity(grown ? 1 : 0.85), p.halo.opacity(0.35), .clear],
                                      center: .center, startRadius: 4, endRadius: 170))
-            Circle().stroke(p.gold.opacity(0.34), lineWidth: 0.7).padding(26)
-            Circle().stroke(p.gold.opacity(0.14), lineWidth: 0.5).padding(34)
+            SlowClock { t in
+                Circle()
+                    .strokeBorder(AngularGradient(colors: p.aura, center: .center), lineWidth: 12)
+                    .rotationEffect(.degrees(t * 7))
+                    .blur(radius: 13)
+                    .opacity(p.isNight ? 0.75 : 0.55)
+                    .padding(18)
+            }
+            Circle().stroke(p.goldLight.opacity(0.65), lineWidth: 1).padding(26)
+            Circle().stroke(p.gold.opacity(0.25), lineWidth: 0.6).padding(34)
             SlowClock { t in
                 Canvas { context, size in
                     Sky.rays(&context, size: size, t: t, p: p, margin: Halo.margin + 26)
