@@ -15,7 +15,7 @@ struct NamesView: View {
     }
 
     var body: some View {
-        let rows = rows
+        let rows = self.rows
         VStack(spacing: 12) {
             Picker("", selection: $favoritesOnly) {
                 Text(settings.t("all")).tag(false)
@@ -150,7 +150,6 @@ struct NameRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(entry.latinLetters). \(entry.short(settings.language))")
         .accessibilityIdentifier("name_\(entry.id)")
     }

@@ -73,7 +73,6 @@ struct PrayView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
                 .accessibilityLabel("\(settings.t("name_of_day")). \(e.latinLetters). \(e.short(settings.language))")
                 if player.hasSound(e) {
                     Button {

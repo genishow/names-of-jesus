@@ -109,6 +109,7 @@ struct TabBar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(settings.t(key))
         .accessibilityIdentifier(key)
         .accessibilityAddTraits(on ? .isSelected : [])
     }

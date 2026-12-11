@@ -105,6 +105,7 @@ struct PlayerView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(e.latinLetters). \(short)")
             .accessibilityAddTraits(.isButton)
+            .accessibilityAction { if player.waitingForTap { player.tapRepeat() } else { detail = e } }
             .accessibilityIdentifier("playerName")
 
             VStack(spacing: 6) {

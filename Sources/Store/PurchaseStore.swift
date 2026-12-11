@@ -31,8 +31,6 @@ final class PurchaseStore: ObservableObject {
         Task { await load() }
     }
 
-    deinit { updates?.cancel() }
-
     func load() async {
         await refresh()
         if product == nil {
