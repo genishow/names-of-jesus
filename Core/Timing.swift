@@ -29,6 +29,8 @@ struct NamePlan: Equatable {
 }
 
 enum Timing {
+    /// The bell sounds first; the spoken title begins this long after it.
+    static let titleLead = 0.9
     static let titleTail = 0.6
     static let titleSilent = 2.5
 
@@ -51,7 +53,7 @@ enum Timing {
             t += d
         }
         if item.startsCategory {
-            let d = titleClip == nil ? titleSilent : titleDuration + titleTail
+            let d = titleClip == nil ? titleSilent : titleLead + titleDuration + titleTail
             add(.title, d, clip: titleClip, bell: bell)
         }
         add(.listen, leadDuration, clip: item.leadClip)

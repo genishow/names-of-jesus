@@ -1,0 +1,112 @@
+name: NamesOfJesus
+
+options:
+  bundleIdPrefix: com.geni
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    VERSIONING_SYSTEM: apple-generic
+    SWIFT_VERSION: 5.9
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  NamesOfJesus:
+    type: application
+    platform: iOS
+    sources:
+      - path: Core
+      - path: Sources
+      - path: Resources
+        excludes:
+          - "audio"
+          - "Store.storekit"
+      - path: Resources/audio
+        type: folder
+    settings:
+      base:
+        # The same placeholder identifier is in Core/AppConfig.swift.
+        PRODUCT_BUNDLE_IDENTIFIER: com.geni.namesofjesus
+        PRODUCT_NAME: NamesOfJesus
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: Sources/App/Info.plist
+      properties:
+        CFBundleDisplayName: Names of Jesus
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiresFullScreen: true
+        UIBackgroundModes:
+          - audio
+        UIAppFonts:
+          - NotoSerif-Regular.ttf
+          - NotoSerifEthiopic-Regular.ttf
+          - NotoSerifEthiopic-SemiBold.ttf
+          - NotoSerifHebrew-Regular.ttf
+          - NotoSansSyriac-Regular.ttf
+          - NotoNaskhArabic-Regular.ttf
+          - NotoSansCoptic-Regular.ttf
+          - NotoSansGothic-Regular.ttf
+          - NotoSerifArmenian-Regular.ttf
+          - NotoSerifGeorgian-Regular.ttf
+          - NotoSerifSC-Subset.otf
+        ITSAppUsesNonExemptEncryption: false
+
+  NamesOfJesusTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: NamesOfJesus
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.geni.namesofjesus.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  NamesOfJesusUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: NamesOfJesus
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.geni.namesofjesus.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: NamesOfJesus
+
+schemes:
+  NamesOfJesus:
+    build:
+      targets:
+        NamesOfJesus: all
+    run:
+      storeKitConfiguration: Resources/Store.storekit
+    test:
+      targets:
+        - NamesOfJesusTests
+    archive:
+      config: Release
+  NamesOfJesusUITests:
+    build:
+      targets:
+        NamesOfJesus: all
+        NamesOfJesusUITests: [test]
+    test:
+      targets:
+        - NamesOfJesusUITests

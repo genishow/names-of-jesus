@@ -1,0 +1,20 @@
+{
+  "identifier" : "A1B2C3D4",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "6700000001",
+      "localizations" : [
+        { "description" : "Every category, Play all and the history of every name.", "displayName" : "Open all the names", "locale" : "en_US" }
+      ],
+      "productID" : "com.geni.namesofjesus.full",
+      "referenceName" : "Full version",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_failTransactionsEnabled" : false, "_storeKitErrorCheckoutCanceledError" : false },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

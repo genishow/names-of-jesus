@@ -248,7 +248,7 @@ final class TimingTests: XCTestCase {
         let plan = Timing.plan(item: first, leadDuration: 1, meaningDuration: 1, titleClip: Clip.category(1, .en),
                                titleDuration: 1.5, repeats: 1, pace: .normal, bell: true)
         XCTAssertEqual(plan.segments.map(\.phase), [.title, .listen, .repeating(1), .meaning, .pause])
-        XCTAssertEqual(plan.start(of: .listen)!, 1.5 + Timing.titleTail, accuracy: 0.0001)
+        XCTAssertEqual(plan.start(of: .listen)!, Timing.titleLead + 1.5 + Timing.titleTail, accuracy: 0.0001)
         XCTAssertEqual(plan.segment(at: 0.2)?.phase, .title)
     }
 

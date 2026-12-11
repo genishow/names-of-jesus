@@ -12,8 +12,7 @@ DerivedData/
 *.log
 *.xcresult/
 
-# Placeholder sound made by tools/make_audio in CI. Real clips are committed.
-Resources/audio/.placeholder/
+# The plan written by tools/make_audio. Made fresh each time.
 audio_jobs.csv
 
 # Secrets (never commit)
