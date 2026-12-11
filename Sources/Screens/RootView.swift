@@ -38,8 +38,13 @@ struct MainView: View {
             }
             .animation(.easeInOut(duration: 0.35), value: model.tab)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // A strip of frosted glass behind the clock, so a scrolled list does not show sharply through it.
-            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(.ultraThinMaterial, ignoresSafeAreaEdges: .top) }
+            // A scrolled list fades away just under the clock and never shows behind it. Nothing covers the sky.
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 14)
+                    Color.black
+                }
+            }
             if player.isActive { MiniPlayerBar() }
             TabBar()
         }
