@@ -23,18 +23,18 @@ struct SlowClock<Content: View>: View {
 }
 
 extension Palette {
-    var goldLight: Color { isNight ? Color(hex: 0xF6DC9C) : Color(hex: 0xB4863A) }
-    var goldDeep: Color { isNight ? Color(hex: 0xC09345) : Color(hex: 0x6E4A14) }
+    var goldLight: Color { isNight ? Color(hex: 0xFFE39A) : Color(hex: 0xB4863A) }
+    var goldDeep: Color { isNight ? Color(hex: 0xD99A2B) : Color(hex: 0x6E4A14) }
     /// The two slow lights behind the screen, and the candle light that rises from the bottom.
-    var lightA: Color { isNight ? Color(hex: 0x3F5BE0).opacity(0.55) : Color(hex: 0xFFC978).opacity(0.60) }
-    var lightB: Color { isNight ? Color(hex: 0xC2643A).opacity(0.42) : Color(hex: 0xF7A38E).opacity(0.45) }
-    var lightC: Color { isNight ? Color(hex: 0x9A3FB8).opacity(0.40) : Color(hex: 0xC9A6F0).opacity(0.32) }
+    var lightA: Color { isNight ? Color(hex: 0x2F6BFF).opacity(0.55) : Color(hex: 0xFFC978).opacity(0.60) }
+    var lightB: Color { isNight ? Color(hex: 0xE08A2E).opacity(0.36) : Color(hex: 0xF7A38E).opacity(0.45) }
+    var lightC: Color { isNight ? Color(hex: 0x24B5E8).opacity(0.30) : Color(hex: 0xC9A6F0).opacity(0.32) }
     /// The ring of coloured light that turns around the halo.
     var aura: [Color] {
-        isNight ? [Color(hex: 0xF6C76A), Color(hex: 0xF08A6C), Color(hex: 0xB06CF0), Color(hex: 0x5C8CFF), Color(hex: 0xF6C76A)]
+        isNight ? [Color(hex: 0xFFD166), Color(hex: 0xFF9A4D), Color(hex: 0x4DD6FF), Color(hex: 0x4D7CFF), Color(hex: 0xFFD166)]
                 : [Color(hex: 0xE9A93C), Color(hex: 0xF08A6C), Color(hex: 0xB98AE8), Color(hex: 0xF2C45A), Color(hex: 0xE9A93C)]
     }
-    var candle: Color { isNight ? Color(hex: 0xE2B866) : Color(hex: 0xE9B96A) }
+    var candle: Color { isNight ? Color(hex: 0xF2B84A) : Color(hex: 0xE9B96A) }
     var spark: Color { isNight ? Color(hex: 0xF8E2A8) : Color(hex: 0xC9953C) }
     var goldFill: LinearGradient {
         LinearGradient(colors: [goldLight, gold, goldDeep], startPoint: .topLeading, endPoint: .bottomTrailing)

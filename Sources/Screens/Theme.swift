@@ -14,9 +14,10 @@ struct Palette {
 
     // The gold of Dawn is a shade deeper than the document's #A9772B, which reaches only 3.2 to 1
     // as text on the Dawn background. #8A5F1E keeps at least 4.5 to 1 on the gradient and on cards.
-    // Night is deeper and more coloured than the document's #0E1424 to #1A2238: the owner asked for a more vibrant look.
-    static let night = Palette(top: Color(hex: 0x0A0F2E), bottom: Color(hex: 0x2A1A52), card: Color(hex: 0x2A2A5E).opacity(0.62),
-                               text: Color(hex: 0xF5EFE0), second: Color(hex: 0xB4BAD0), gold: Color(hex: 0xE2B866),
+    // Night is a deeper, stronger blue than the document's #0E1424 to #1A2238, and its gold is brighter
+    // than #E2B866: the owner liked the blue and asked for colours that pop.
+    static let night = Palette(top: Color(hex: 0x081230), bottom: Color(hex: 0x142A66), card: Color(hex: 0x22367A).opacity(0.55),
+                               text: Color(hex: 0xFBF5E6), second: Color(hex: 0xBCC6E6), gold: Color(hex: 0xF2C04E),
                                halo: Color(hex: 0xF3D9A0).opacity(0.38), line: Color.white.opacity(0.10), isNight: true)
     static let dawn = Palette(top: Color(hex: 0xFBF6EC), bottom: Color(hex: 0xF3E7D6), card: Color.white.opacity(0.75),
                               text: Color(hex: 0x2B2118), second: Color(hex: 0x6E6152), gold: Color(hex: 0x8A5F1E),
