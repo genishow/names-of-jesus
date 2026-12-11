@@ -60,8 +60,17 @@ jobs:
 
       - name: Build and upload to TestFlight
         run: |
+          # A pasted secret often carries spaces or empty lines. Take them off before use.
+          clean() { printf '%s' "$1" | tr -d '[:space:]'; }
+          export ASC_KEY_ID="$(clean "$ASC_KEY_ID")"
+          export ASC_ISSUER_ID="$(clean "$ASC_ISSUER_ID")"
+          export APPLE_TEAM_ID="$(clean "$APPLE_TEAM_ID")"
+          export MATCH_GIT_URL="$(clean "$MATCH_GIT_URL")"
+          export MATCH_GIT_TOKEN="$(clean "$MATCH_GIT_TOKEN")"
+          export MATCH_PASSWORD="$(clean "$MATCH_PASSWORD")"
           # The certificates repository is read with the owner's name and her token.
           export MATCH_GIT_BASIC_AUTHORIZATION="$(printf '%s:%s' "${{ github.repository_owner }}" "$MATCH_GIT_TOKEN" | base64 | tr -d '\n')"
+          echo "::add-mask::$MATCH_GIT_BASIC_AUTHORIZATION"
           bundle exec fastlane beta
 
       - name: Keep build logs if something failed
