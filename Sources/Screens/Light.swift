@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// The moving light of the app: the slow lights and rising sparks behind every screen, the rays of the
@@ -8,16 +9,32 @@ enum Motion {
     static let stillMoment: Double = 12
 }
 
-/// A clock for slow, endless motion. It stands still with Reduce Motion, in tests, and when the app is not in front.
+/// True for the parts of the app that lie hidden under the full screen player: their light rests.
+private struct LightRestsKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    var lightRests: Bool {
+        get { self[LightRestsKey.self] }
+        set { self[LightRestsKey.self] = newValue }
+    }
+}
+
+/// A clock for slow, endless motion. It stands still with Reduce Motion, in tests, when the app is not in
+/// front, and in Low Power Mode. `rate` is how many times a second it redraws: slow things need few.
 struct SlowClock<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.lightRests) private var rests
+    @State private var saving = ProcessInfo.processInfo.isLowPowerModeEnabled
+    var rate: Double = 30
     @ViewBuilder var content: (Double) -> Content
 
     var body: some View {
         let still = Motion.frozen || reduceMotion
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: still || scenePhase != .active)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / rate, paused: still || saving || rests || scenePhase != .active)) { timeline in
             content(still ? Motion.stillMoment : timeline.date.timeIntervalSinceReferenceDate)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)) { _ in
+            saving = ProcessInfo.processInfo.isLowPowerModeEnabled
         }
     }
 }
@@ -442,7 +459,7 @@ struct Backdrop: View {
     var body: some View {
         ZStack {
             p.background
-            SlowClock { t in
+            SlowClock(rate: 20) { t in
                 Canvas { context, size in
                     let energy = aura?.voice(at: t) ?? 0
                     Sky.draw(&context, size: size, t: t, p: p, energy: energy)
@@ -467,7 +484,7 @@ struct Halo: View {
         ZStack {
             Circle()
                 .fill(RadialGradient(colors: [p.halo, p.halo.opacity(0.35), .clear], center: .center, startRadius: 4, endRadius: 170))
-            SlowClock { t in
+            SlowClock(rate: 15) { t in
                 Circle()
                     .strokeBorder(AngularGradient(colors: p.aura, center: .center), lineWidth: 12)
                     .rotationEffect(.degrees(t * 7))
@@ -476,7 +493,7 @@ struct Halo: View {
                     .padding(18)
             }
             Circle().stroke(p.goldLight.opacity(0.65), lineWidth: 1).padding(26)
-            SlowClock { t in
+            SlowClock(rate: 15) { t in
                 Canvas { context, size in
                     Sky.rays(&context, size: size, t: t, p: p, margin: Halo.margin + 26)
                 }
@@ -493,7 +510,7 @@ struct GoldOrb: View {
     var radius: Double = 62
     @Environment(\.palette) private var p
     var body: some View {
-        SlowClock { t in
+        SlowClock(rate: 24) { t in
             Canvas { context, size in
                 Sky.orb(&context, size: size, t: t, p: p, radius: radius)
             }
@@ -557,7 +574,7 @@ let goldInk = Color(hex: 0x4A2F07)
 struct CardEdge: View {
     @Environment(\.palette) private var p
     var body: some View {
-        SlowClock { t in
+        SlowClock(rate: 12) { t in
             let shape = RoundedRectangle(cornerRadius: Layout.corner, style: .continuous)
             let cycle = (t / 6.5).truncatingRemainder(dividingBy: 1)
             let x = 1.6 - 2.6 * max(0, (cycle - 0.35) / 0.65)
@@ -595,7 +612,7 @@ struct Rise: ViewModifier {
 struct Sheen: ViewModifier {
     @Environment(\.palette) private var p
     func body(content: Content) -> some View {
-        SlowClock { t in
+        SlowClock(rate: 15) { t in
             let x = (t / 8.0).truncatingRemainder(dividingBy: 1) * 2.6 - 0.8
             let light = p.isNight ? p.goldLight : p.gold
             content.foregroundStyle(LinearGradient(colors: [p.text, light, p.isNight ? Color(hex: 0x8FE9FF) : light, p.text],

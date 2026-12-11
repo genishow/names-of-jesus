@@ -8,7 +8,7 @@ struct RootView: View {
     var body: some View {
         Themed {
             ZStack {
-                Backdrop()
+                Backdrop().environment(\.lightRests, model.playerOpen)
                 if settings.onboarded { MainView() } else { OnboardingView() }
             }
             .animation(.easeInOut(duration: 0.6), value: settings.onboarded)
@@ -37,6 +37,7 @@ struct MainView: View {
                 }
             }
             .animation(.easeInOut(duration: 0.35), value: model.tab)
+            .environment(\.lightRests, model.playerOpen)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // A scrolled list fades away just under the clock and never shows behind it. Nothing covers the sky.
             .mask {
