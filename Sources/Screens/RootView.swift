@@ -177,7 +177,11 @@ struct EndCard: View {
                     .font(.system(.title3, design: .serif)).foregroundStyle(p.second).multilineTextAlignment(.center)
                 Spacer()
                 if !store.isFull {
-                    Button(settings.t("unlock_title")) { close(); model.unlockOpen = true }
+                    Button(settings.t("unlock_title")) {
+                        close()
+                        // Wait for the player to close before the full version page opens over the tabs.
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { model.unlockOpen = true }
+                    }
                         .font(.subheadline).foregroundStyle(p.gold).frame(minHeight: 44)
                 }
                 Button(action: close) {

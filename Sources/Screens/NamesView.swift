@@ -196,7 +196,13 @@ struct NameDetailView: View {
                             Text(settings.t("sign_note")).font(.subheadline).foregroundStyle(p.second)
                         } else if player.hasSound(entry) {
                             round("play.fill", settings.t("play")) {
-                                if player.play(.single(entry.id)) { dismiss(); model.playerOpen = true }
+                                if player.play(.single(entry.id)) {
+                                    dismiss()
+                                    // Opened from the tabs: let this page close before the player opens.
+                                    if !model.playerOpen {
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { model.playerOpen = true }
+                                    }
+                                }
                             }
                             .accessibilityIdentifier("detailPlay")
                         } else {

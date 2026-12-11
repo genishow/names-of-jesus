@@ -33,6 +33,8 @@ final class AppModel: ObservableObject {
             defaults = UserDefaults(suiteName: name) ?? .standard
             defaults.removePersistentDomain(forName: name)
             if !Launch.fresh { defaults.set(true, forKey: "onboarded") }
+            if Launch.dawn { defaults.set(Appearance.dawn.rawValue, forKey: "appearance") }
+            if Launch.amharic { defaults.set(AppLanguage.am.rawValue, forKey: "language") }
         } else {
             defaults = .standard
         }

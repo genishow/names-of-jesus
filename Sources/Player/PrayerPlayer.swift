@@ -81,6 +81,9 @@ final class PrayerPlayer: ObservableObject {
 
     // MARK: Queues
 
+    /// A single name played from its page or the Name of the day does not move the saved place.
+    private var keepsPlace: Bool { if case .single = scope { return false } else { return true } }
+
     private var options: QueueOptions {
         QueueOptions(verifiedOnly: settings.verifiedOnly, hear: settings.hear, language: settings.language, isFull: isFull())
     }
@@ -279,7 +282,7 @@ final class PrayerPlayer: ObservableObject {
     private func setIndex(_ i: Int) {
         guard queue.indices.contains(i) else { return }
         if index != i { index = i }
-        settings.savedPlace = SavedPlace(scope: scope, currentID: queue[i].id)
+        if keepsPlace { settings.savedPlace = SavedPlace(scope: scope, currentID: queue[i].id) }
         updateNowPlaying()
     }
 
@@ -393,7 +396,9 @@ final class PrayerPlayer: ObservableObject {
         summary.names += 1
         settings.prayerDays.record(Date())
         // Continue will start with the name that follows.
-        if queue.indices.contains(i + 1) {
+        if !keepsPlace {
+            // One name played from its page leaves the place in the prayer alone.
+        } else if queue.indices.contains(i + 1) {
             settings.savedPlace = SavedPlace(scope: scope, currentID: queue[i + 1].id)
         } else {
             settings.savedPlace = nil

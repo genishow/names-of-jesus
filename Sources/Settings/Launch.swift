@@ -8,5 +8,8 @@ enum Launch {
     static let fresh = args.contains("-uiTestFresh")
     /// Starts as if the full version was bought.
     static let full = args.contains("-uiTestFull")
+    /// Starts in the Dawn theme, and in Amharic.
+    static let dawn = args.contains("-uiTestDawn")
+    static let amharic = args.contains("-uiTestAmharic")
     static let isUnitTest = NSClassFromString("XCTestCase") != nil && !isUITest
 }

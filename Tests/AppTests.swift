@@ -99,7 +99,7 @@ final class PlayerTests: XCTestCase {
         try XCTSkipUnless(player.play(.single(62)), "the simulator has no sound output")
         XCTAssertTrue(player.isActive); XCTAssertTrue(player.isPlaying)
         XCTAssertEqual(player.current?.id, 62)
-        XCTAssertEqual(settings.savedPlace, SavedPlace(scope: .single(62), currentID: 62))
+        XCTAssertNil(settings.savedPlace)   // one name from its page does not move the place in the prayer
         await wait(40) { player.ended != nil }
         XCTAssertEqual(player.ended?.names, 1)
         XCTAssertFalse(player.isActive)
@@ -108,10 +108,11 @@ final class PlayerTests: XCTestCase {
     }
 
     func testPauseHoldsThePlaceAndNextMovesOn() async throws {
-        let (player, _) = try makePlayer { $0.repeatCount = 3 }
+        let (player, settings) = try makePlayer { $0.repeatCount = 3 }
         try XCTSkipUnless(player.play(.category(7)), "the simulator has no sound output")
         XCTAssertEqual(player.queue.count, 10)
         XCTAssertEqual(player.index, 0)
+        XCTAssertEqual(settings.savedPlace, SavedPlace(scope: .category(7), currentID: player.queue[0].id))
         player.pause()
         XCTAssertFalse(player.isPlaying); XCTAssertTrue(player.isActive)
         player.next()
@@ -122,6 +123,35 @@ final class PlayerTests: XCTestCase {
         XCTAssertTrue(player.isPlaying)
         player.stop()
         XCTAssertFalse(player.isActive)
+    }
+
+    func testTapsCountTheRepeats() async throws {
+        let (player, _) = try makePlayer { $0.repeatCount = 2; $0.countMode = .tap; $0.hear = .original }
+        try XCTSkipUnless(player.play(.single(62)), "the simulator has no sound output")
+        await wait(20) { player.waitingForTap }
+        XCTAssertTrue(player.waitingForTap, "the app waits for the first tap")
+        XCTAssertEqual(player.phase, .repeating(1))
+        // It keeps waiting: no time limit while the screen is open.
+        try? await Task.sleep(nanoseconds: 3_500_000_000)
+        XCTAssertTrue(player.waitingForTap)
+        player.tapRepeat()
+        XCTAssertEqual(player.phase, .repeating(2))
+        XCTAssertTrue(player.waitingForTap)
+        player.tapRepeat()
+        XCTAssertFalse(player.waitingForTap)
+        await wait(30) { player.ended != nil }
+        XCTAssertEqual(player.ended?.names, 1)
+    }
+
+    func testTheTimerEndsThePrayerAfterTheCurrentName() async throws {
+        let (player, settings) = try makePlayer { $0.hear = .original }
+        try XCTSkipUnless(player.play(.category(7)), "the simulator has no sound output")
+        player.timer = .endOfCategory
+        XCTAssertEqual(player.timer, .endOfCategory)
+        player.timer = .minutes(0)          // time is already up: the current name is finished, then the prayer ends
+        await wait(40) { player.ended != nil }
+        XCTAssertEqual(player.ended?.names, 1)
+        XCTAssertEqual(settings.savedPlace, SavedPlace(scope: .category(7), currentID: player.queue[1].id))
     }
 
     func testVerifiedOnlyChangesTheQueueDuringAPrayer() throws {

@@ -107,6 +107,46 @@ final class JourneyTests: XCTestCase {
         snap(app, "12-name-page-free")
     }
 
+    /// Dawn theme, Amharic and the largest text size together: every screen still fits and works.
+    func testDawnAmharicAndTheLargestText() {
+        let app = launch(["-uiTestFull", "-uiTestDawn", "-uiTestAmharic",
+                          "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        wait(app.buttons["playButton"], "the Play button")
+        XCTAssertTrue(app.buttons["playButton"].isHittable)
+        XCTAssertEqual(app.buttons["tab_pray"].label, "ጸሎት")
+        snap(app, "14-dawn-large-pray")
+        app.buttons["tab_names"].tap()
+        let row = app.buttons["name_1"]
+        wait(row, "the first name")
+        snap(app, "15-dawn-large-names")
+        row.tap()
+        wait(app.descendants(matching: .any)["badgeVerified"], "the Verified source badge")
+        snap(app, "16-dawn-large-name-page")
+        app.buttons["detailPlay"].tap()
+        wait(app.buttons["playPause"], "the player")
+        XCTAssertTrue(app.buttons["playPause"].isHittable)
+        sleep(3)
+        snap(app, "17-dawn-large-player")
+    }
+
+    /// The Night theme with a Ge'ez name and the settings.
+    func testCategoryAndSettingsPictures() {
+        let app = launch(["-uiTestFull"])
+        wait(app.buttons["playButton"], "the Play button")
+        app.swipeUp()
+        snap(app, "18-categories")
+        app.buttons["tab_more"].tap()
+        wait(app.buttons["hear_mine"], "the settings")
+        snap(app, "19-settings")
+        app.buttons["hear_mine"].tap()
+        app.buttons["tab_pray"].tap()
+        wait(app.buttons["playButton"], "the Play button")
+        app.buttons["playButton"].tap()
+        wait(app.buttons["playPause"], "the player")
+        sleep(5)
+        snap(app, "20-player-my-language")
+    }
+
     func testTheFullVersionOpensEverything() {
         let app = launch(["-uiTestFull"])
         app.buttons["tab_names"].tap()
