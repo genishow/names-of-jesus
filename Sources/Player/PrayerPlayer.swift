@@ -188,6 +188,7 @@ final class PrayerPlayer: ObservableObject {
     /// Ends the prayer at once, with no end card.
     func stop() {
         flush()
+        aura.clear()
         music.stopNow()
         isActive = false
         isPlaying = false
