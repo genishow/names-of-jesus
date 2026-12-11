@@ -56,6 +56,8 @@ jobs:
     needs: logic
     runs-on: macos-26
     timeout-minutes: 60
+    permissions:
+      contents: write
     env:
       RUN_TESTS: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]') }}
     steps:
@@ -154,6 +156,37 @@ jobs:
           mkdir -p build/screenshots
           xcrun xcresulttool export attachments --path build/ui-tests.xcresult --output-path build/screenshots || true
           ls build/screenshots | head -50
+
+      # The newest pictures are also kept on the "screens" branch, so they can be opened on GitHub from a phone.
+      - name: Put the pictures on the screens branch
+        if: always() && env.RUN_TESTS == 'true'
+        run: |
+          mkdir -p screens-out
+          python3 - <<'PY'
+          import json, os, re, shutil
+          src = "build/screenshots"
+          try:
+              tests = json.load(open(os.path.join(src, "manifest.json")))
+          except Exception:
+              tests = []
+          for t in tests:
+              for a in t.get("attachments", []):
+                  name = a.get("suggestedHumanReadableName") or ""
+                  m = re.match(r"(\d\d-[a-z-]+)", name)
+                  f = os.path.join(src, a.get("exportedFileName", ""))
+                  if m and name.endswith(".png") and os.path.isfile(f):
+                      shutil.copyfile(f, os.path.join("screens-out", m.group(1) + ".png"))
+          print(sorted(os.listdir("screens-out")))
+          PY
+          for f in screens-out/*.png; do sips -Z 1400 "$f" >/dev/null; done
+          cd screens-out
+          ls *.png >/dev/null 2>&1 || exit 0
+          printf '# Pictures of the screens\n\nMade by the screen tests of build ${{ github.run_number }} (commit ${{ github.sha }}).\n\n' > README.md
+          for f in *.png; do printf '## %s\n\n<img src="%s" width="320">\n\n' "${f%.png}" "$f" >> README.md; done
+          git init -q -b screens
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Pictures of the screens, build ${{ github.run_number }}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screens
 
       - name: Upload pictures of the screens
         if: always() && env.RUN_TESTS == 'true'
