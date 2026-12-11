@@ -28,7 +28,7 @@ final class AppModel: ObservableObject {
         musicTracks = audio.musicTracks()
 
         let defaults: UserDefaults
-        if Launch.isUITest || Launch.isUnitTest {
+        if Launch.isUITest || Launch.isUnitTest || Launch.demo {
             let name = "ui-test"
             defaults = UserDefaults(suiteName: name) ?? .standard
             defaults.removePersistentDomain(forName: name)

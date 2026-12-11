@@ -49,12 +49,6 @@ struct Themed<Content: View>: View {
     }
 }
 
-/// The gradient behind every screen.
-struct Backdrop: View {
-    @Environment(\.palette) private var p
-    var body: some View { p.background.ignoresSafeArea() }
-}
-
 enum Layout {
     static let margin: CGFloat = 24
     static let corner: CGFloat = 20
@@ -70,6 +64,9 @@ struct Card<Content: View>: View {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(p.card, in: RoundedRectangle(cornerRadius: Layout.corner, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Layout.corner, style: .continuous)
+                .strokeBorder(LinearGradient(colors: [p.gold.opacity(0.40), p.gold.opacity(0.04), p.gold.opacity(0.20)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.7))
             .shadow(color: .black.opacity(p.isNight ? 0.18 : 0.06), radius: 14, y: 6)
     }
 }
@@ -158,13 +155,15 @@ struct NameText: View {
     let isRTL: Bool
     var size: CGFloat = 54
     var lines: Int = 2
+    /// A soft light around the letters, for the large name in the halo.
+    var glow = false
     @Environment(\.palette) private var p
 
-    init(_ e: NameEntry, size: CGFloat = 54, lines: Int = 2) {
-        text = e.original; script = e.script; isRTL = e.isRTL; self.size = size; self.lines = lines
+    init(_ e: NameEntry, size: CGFloat = 54, lines: Int = 2, glow: Bool = false) {
+        text = e.original; script = e.script; isRTL = e.isRTL; self.size = size; self.lines = lines; self.glow = glow
     }
-    init(text: String, script: String, isRTL: Bool = false, size: CGFloat = 54, lines: Int = 2) {
-        self.text = text; self.script = script; self.isRTL = isRTL; self.size = size; self.lines = lines
+    init(text: String, script: String, isRTL: Bool = false, size: CGFloat = 54, lines: Int = 2, glow: Bool = false) {
+        self.text = text; self.script = script; self.isRTL = isRTL; self.size = size; self.lines = lines; self.glow = glow
     }
 
     var body: some View {
@@ -174,6 +173,7 @@ struct NameText: View {
             .multilineTextAlignment(.center)
             .lineLimit(lines)
             .minimumScaleFactor(0.25)
+            .shadow(color: glow ? p.gold.opacity(p.isNight ? 0.55 : 0.30) : .clear, radius: 16)
             .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
     }
 }

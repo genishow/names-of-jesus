@@ -11,5 +11,8 @@ enum Launch {
     /// Starts in the Dawn theme, and in Amharic.
     static let dawn = args.contains("-uiTestDawn")
     static let amharic = args.contains("-uiTestAmharic")
+    /// Starts like a screen test but with the light moving, and opens the player after five seconds.
+    /// The Mac build uses it to film a short video of the app.
+    static let demo = args.contains("-demo")
     static let isUnitTest = NSClassFromString("XCTestCase") != nil && !isUITest
 }

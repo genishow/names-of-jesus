@@ -55,7 +55,7 @@ final class AppSettings: ObservableObject {
         reminderOn = store.bool(forKey: "reminderOn")
         reminderHour = store.object(forKey: "reminderHour") as? Int ?? AppConfig.reminderHour
         reminderMinute = store.object(forKey: "reminderMinute") as? Int ?? AppConfig.reminderMinute
-        appearance = raw("appearance", Appearance.auto)
+        appearance = raw("appearance", Appearance.night)
         favorites = Set(store.array(forKey: "favorites") as? [Int] ?? [])
         prayerDays = load("prayerDays", PrayerDays.self) ?? PrayerDays()
         savedPlace = load("savedPlace", SavedPlace.self)

@@ -31,11 +31,12 @@ struct MainView: View {
         VStack(spacing: 0) {
             ZStack {
                 switch model.tab {
-                case .pray: PrayView()
-                case .names: NamesView()
-                case .more: MoreView()
+                case .pray: PrayView().transition(.opacity)
+                case .names: NamesView().transition(.opacity)
+                case .more: MoreView().transition(.opacity)
                 }
             }
+            .animation(.easeInOut(duration: 0.35), value: model.tab)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // A strip of the background behind the clock, so a scrolled list does not show through it.
             .overlay(alignment: .top) { Color.clear.frame(height: 0).background(p.top, ignoresSafeAreaEdges: .top) }
@@ -53,6 +54,9 @@ struct MainView: View {
         }
         .sheet(item: $model.openName) { entry in
             Themed { NameDetailView(entry: entry) }.preferredColorScheme(settings.colorScheme)
+        }
+        .onAppear {
+            if Launch.demo { DispatchQueue.main.asyncAfter(deadline: .now() + 5) { model.continueOrPlayAll() } }
         }
         .onChange(of: settings.hear) { player.settingsChanged() }
         .onChange(of: settings.language) { player.settingsChanged(); model.rescheduleReminder() }
@@ -105,6 +109,7 @@ struct TabBar: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: icon).font(.system(size: 20, weight: on ? .semibold : .regular)).frame(height: 24)
+                    .shadow(color: on ? p.gold.opacity(0.75) : .clear, radius: 8)
                 Text(settings.t(key)).font(.caption2).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
             .foregroundStyle(on ? p.gold : p.second)
@@ -197,30 +202,5 @@ struct EndCard: View {
             .padding(Layout.margin)
         }
         .transition(.opacity)
-    }
-}
-
-/// The soft halo of light behind a name. It breathes once in each repeat.
-struct Halo: View {
-    let pulse: Int
-    let slot: Double
-    @Environment(\.palette) private var p
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var grown = false
-
-    var body: some View {
-        Circle()
-            .fill(RadialGradient(colors: [p.halo, p.halo.opacity(0.35), .clear], center: .center, startRadius: 4, endRadius: 170))
-            .overlay(Circle().stroke(p.gold.opacity(0.18), lineWidth: 0.5).padding(26))
-            .scaleEffect(reduceMotion ? 1 : (grown ? 1.09 : 1))
-            .opacity(reduceMotion ? (grown ? 1 : 0.75) : 1)
-            .onChange(of: pulse) {
-                let half = max(0.6, slot / 2)
-                withAnimation(.easeInOut(duration: half)) { grown = true }
-                DispatchQueue.main.asyncAfter(deadline: .now() + half) {
-                    withAnimation(.easeInOut(duration: half)) { grown = false }
-                }
-            }
-            .accessibilityHidden(true)
     }
 }

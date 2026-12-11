@@ -184,7 +184,7 @@ struct NameDetailView: View {
                     // 1. The word and its Latin letters
                     ZStack {
                         Halo(pulse: 0, slot: 2).frame(width: 240, height: 240)
-                        NameText(entry, size: 52, lines: 3).padding(.horizontal, 8)
+                        NameText(entry, size: 52, lines: 3, glow: true).padding(.horizontal, 8)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(entry.latinLetters). \(short)")

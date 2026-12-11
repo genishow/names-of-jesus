@@ -88,14 +88,14 @@ struct PlayerView: View {
                 Group {
                     if item.meaningLeads {
                         // "My language only": the short line is the large word.
-                        NameText(text: short, script: scriptOfLanguage(settings.language), size: 44, lines: 3)
+                        NameText(text: short, script: scriptOfLanguage(settings.language), size: 44, lines: 3, glow: true)
                     } else {
-                        NameText(e, size: 58, lines: 2)
+                        NameText(e, size: 58, lines: 2, glow: true)
                     }
                 }
                 .padding(.horizontal, 6)
                 .id(e.id)
-                .transition(.opacity)
+                .transition(.soft(reduceMotion: reduceMotion))
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())

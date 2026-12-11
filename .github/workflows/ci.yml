@@ -159,6 +159,21 @@ jobs:
           xcrun xcresulttool export attachments --path build/ui-tests.xcresult --output-path build/screenshots || true
           ls build/screenshots | head -50
 
+      # A short film of the real app with its light moving: the Pray screen, then the player.
+      - name: Film the app
+        if: always() && env.RUN_TESTS == 'true'
+        run: |
+          xcrun simctl terminate "$SIM_UDID" com.geni.namesofjesus || true
+          xcrun simctl launch "$SIM_UDID" com.geni.namesofjesus -demo -uiTestFull || exit 0
+          sleep 1
+          xcrun simctl io "$SIM_UDID" recordVideo --codec h264 --force build/motion.mp4 &
+          REC=$!
+          sleep 16
+          kill -INT $REC || true
+          wait $REC || true
+          xcrun simctl terminate "$SIM_UDID" com.geni.namesofjesus || true
+          ls -la build/motion.mp4 || true
+
       # The newest pictures are also kept on the "screens" branch, so they can be opened on GitHub from a phone.
       - name: Put the pictures on the screens branch
         if: always() && env.RUN_TESTS == 'true'
@@ -181,6 +196,7 @@ jobs:
           print(sorted(os.listdir("screens-out")))
           PY
           for f in screens-out/*.png; do sips -Z 1400 "$f" >/dev/null; done
+          if [ -f build/motion.mp4 ]; then cp build/motion.mp4 screens-out/motion.mp4; fi
           cd screens-out
           ls *.png >/dev/null 2>&1 || exit 0
           printf '# Pictures of the screens\n\nMade by the screen tests of build ${{ github.run_number }} (commit ${{ github.sha }}).\n\n' > README.md

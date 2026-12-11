@@ -13,21 +13,22 @@ struct PrayView: View {
         ScrollView {
             VStack(spacing: 26) {
                 VStack(spacing: 8) {
-                    Text(settings.t("greeting")).font(NameFont.heading(settings.language, .title)).foregroundStyle(p.text)
+                    Text(settings.t("greeting")).font(NameFont.heading(settings.language, .title)).sheen()
                     Text(settings.t("tagline")).font(.system(.body, design: .serif)).foregroundStyle(p.second)
                 }
                 .multilineTextAlignment(.center)
                 // The greeting stops growing here, so the Play button stays on the first screen at the largest text sizes.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(.top, 28)
+                .rise(0)
 
-                playButton
+                playButton.rise(1)
 
-                if let name = model.nameOfDay { nameOfDay(name) }
+                if let name = model.nameOfDay { nameOfDay(name).rise(2) }
 
                 VStack(alignment: .leading, spacing: 12) {
-                    SmallCaps(text: settings.t("categories"))
-                    ForEach(model.catalog.categories) { category in categoryCard(category) }
+                    SmallCaps(text: settings.t("categories")).rise(3)
+                    ForEach(model.catalog.categories) { category in categoryCard(category).rise(min(3 + category.order, 9)) }
                 }
 
                 Text(settings.t("days_of_prayer", ["days": String(settings.prayerDays.count)]))
@@ -45,8 +46,10 @@ struct PrayView: View {
         } label: {
             ZStack {
                 Halo(pulse: 0, slot: 2).frame(width: 230, height: 230)
-                Circle().fill(p.gold).frame(width: 124, height: 124)
-                    .shadow(color: p.gold.opacity(0.35), radius: 22)
+                Ripples(inner: 62).frame(width: 230, height: 230)
+                Circle().fill(p.goldFill).frame(width: 124, height: 124)
+                    .overlay(Circle().strokeBorder(p.goldLight.opacity(0.7), lineWidth: 1))
+                    .shadow(color: p.gold.opacity(p.isNight ? 0.6 : 0.35), radius: 26)
                 Image(systemName: "play.fill").font(.system(size: 42)).foregroundStyle(p.isNight ? p.top : .white)
                     .offset(x: 4)
             }
@@ -54,7 +57,7 @@ struct PrayView: View {
                 Text(settings.t(continues ? "continue" : "play_all")).font(.subheadline.weight(.medium)).foregroundStyle(p.second)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Pressable())
         .accessibilityLabel(settings.t(continues ? "continue" : "play_all"))
         .accessibilityIdentifier("playButton")
     }
@@ -113,7 +116,7 @@ struct PrayView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Pressable())
         .disabled(count == 0)
         .opacity(count == 0 ? 0.5 : 1)
         .accessibilityIdentifier("category_\(c.order)")
