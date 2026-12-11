@@ -17,6 +17,8 @@ struct PrayView: View {
                     Text(settings.t("tagline")).font(.system(.body, design: .serif)).foregroundStyle(p.second)
                 }
                 .multilineTextAlignment(.center)
+                // The greeting stops growing here, so the Play button stays on the first screen at the largest text sizes.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(.top, 28)
 
                 playButton

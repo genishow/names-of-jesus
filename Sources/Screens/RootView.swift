@@ -102,7 +102,7 @@ struct TabBar: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: icon).font(.system(size: 20, weight: on ? .semibold : .regular)).frame(height: 24)
-                Text(settings.t(key)).font(.caption2)
+                Text(settings.t(key)).font(.caption2).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
             .foregroundStyle(on ? p.gold : p.second)
             .frame(maxWidth: .infinity, minHeight: 48)

@@ -112,9 +112,9 @@ final class JourneyTests: XCTestCase {
         let app = launch(["-uiTestFull", "-uiTestDawn", "-uiTestAmharic",
                           "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         wait(app.buttons["playButton"], "the Play button")
-        XCTAssertTrue(app.buttons["playButton"].isHittable)
-        XCTAssertEqual(app.buttons["tab_pray"].label, "ጸሎት")
         snap(app, "14-dawn-large-pray")
+        XCTAssertTrue(app.buttons["playButton"].isHittable, "Play is not on the first screen at the largest text size")
+        XCTAssertEqual(app.buttons["tab_pray"].label, "ጸሎት")
         app.buttons["tab_names"].tap()
         let row = app.buttons["name_1"]
         wait(row, "the first name")
