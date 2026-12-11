@@ -37,21 +37,27 @@ what is not measured yet.
 - **Supported iOS.** iOS 26 and later (the current version and the one before it, as of December 2026).
 - **Chinese font.** Noto Serif SC is cut down to the letters the names use, to keep the app small.
 
-## Not done yet
+## Checked, and not yet checked
 
-- A TestFlight workflow (needs your Apple developer account).
-- The full version cannot be bought in a SideStore build, because the product does not exist in App Store Connect yet. The screen tests cover both the free and the full version.
+Checked on GitHub's iPhone simulator: the app builds; the logic, sound engine and letter tests pass;
+the screen tests pass (first launch, play and pause, language change, the full version page).
+
+Not yet checked, because they need a real iPhone or Apple's store:
+
+- Sound with the screen locked for a full category, phone calls, and pulling out headphones (tests 11 and 12).
+- The daily reminder arriving at the chosen time (test 18).
+- Buying and restoring the full version (test 17). The product must first exist in App Store Connect, so the full version cannot be bought in a SideStore build.
+- VoiceOver, by a person listening (test 19). Every control has a spoken label; nobody has listened to them yet.
+- The TestFlight workflow. It is adapted from Kinbir's and needs your paid Apple developer account and its secrets.
 - The `general` voice provider is empty, as the document asks. The Kinbir provider for Amharic and Ge'ez is written but has not been run, because it uses your Kinbir credits.
 
 ## Numbers to measure (section 21)
 
-Not measured yet. These need the finished app with real clips, and some need a real iPhone.
-
-1. Download size with all clips and music:
-2. Length of Play all for the verified names at count 3 and Normal pace, and with Listen only:
-3. Cold start on the oldest supported iPhone:
-4. Battery used by one hour of prayer with the screen locked:
-5. Names with sound and names still waiting, for each voice: run `python3 tools/make_audio/make_audio.py check --fast`.
+1. Download size: the build with placeholder sound is 34 MB (unsigned .ipa). The real size depends on the real clips and the music.
+2. Length of Play all for the verified names at count 3 and Normal pace, and with Listen only: needs the real clips, because each repeat slot is timed from its clip.
+3. Cold start on the oldest supported iPhone: needs a real iPhone.
+4. Battery used by one hour of prayer with the screen locked: needs a real iPhone.
+5. Names with sound and names still waiting, for each voice: no real clips yet, so all 615 names are waiting. Run `python3 tools/make_audio/make_audio.py check --fast` after adding clips.
 
 ## Before the app goes public (section 22)
 
