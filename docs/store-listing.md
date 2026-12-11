@@ -2,7 +2,7 @@
 
 Prepared from section 17 of the build document. You send the app to Apple yourself.
 
-**Name:** your final app name (working name: Names of Jesus)
+**Name:** Names of Jesus: Prayer (created in App Store Connect; the name under the icon stays "Names of Jesus")
 
 **Subtitle:** Pray the names of Jesus
 
