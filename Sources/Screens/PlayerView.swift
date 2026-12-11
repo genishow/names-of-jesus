@@ -14,7 +14,7 @@ struct PlayerView: View {
 
     var body: some View {
         ZStack {
-            Backdrop()
+            Backdrop(aura: player.aura)
             if let item = player.current {
                 VStack(spacing: 0) {
                     topBar(item)
@@ -86,16 +86,23 @@ struct PlayerView: View {
         let short = e.short(settings.language)
         return VStack(spacing: 14) {
             ZStack {
-                Halo(pulse: player.pulse, slot: player.slotLength).frame(width: 320, height: 320)
-                Group {
-                    if item.meaningLeads {
-                        // "My language only": the short line is the large word.
-                        NameText(text: short, script: scriptOfLanguage(settings.language), size: 44, lines: 3, glow: true)
-                    } else {
-                        NameText(e, size: 58, lines: 2, glow: true)
+                NameLight(aura: player.aura).frame(width: 320, height: 320)
+                // The name swells and glows a little with the voice.
+                SlowClock { t in
+                    let voice = player.aura.voice(at: t)
+                    Group {
+                        if item.meaningLeads {
+                            // "My language only": the short line is the large word.
+                            NameText(text: short, script: scriptOfLanguage(settings.language), size: 44, lines: 3, glow: true)
+                        } else {
+                            NameText(e, size: 58, lines: 2, glow: true)
+                        }
                     }
+                    .padding(.horizontal, 6)
+                    .frame(maxWidth: 252)
+                    .scaleEffect(1 + 0.06 * voice)
+                    .shadow(color: p.goldLight.opacity(0.7 * voice), radius: 22)
                 }
-                .padding(.horizontal, 6)
                 .id(e.id)
                 .transition(.soft(reduceMotion: reduceMotion))
             }
@@ -123,8 +130,13 @@ struct PlayerView: View {
 
             phaseLine
             if !item.meaningLeads {
-                Text(short).font(.system(.body, design: .serif)).foregroundStyle(p.text).multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.7)
+                SlowClock { t in
+                    let swell = player.aura.swell(.meaning, at: t)
+                    Text(short).font(.system(.body, design: .serif)).foregroundStyle(p.text).multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.7)
+                        .scaleEffect(1 + 0.06 * swell)
+                        .shadow(color: p.goldLight.opacity(0.9 * swell), radius: 14)
+                }
                     .id("short-\(e.id)").transition(.opacity)
             }
             Text(e.source).font(.caption).foregroundStyle(p.second).multilineTextAlignment(.center)
@@ -158,11 +170,12 @@ struct PlayerView: View {
                 player.toggle()
             } label: {
                 ZStack {
-                    Circle().fill(p.gold).frame(width: 78, height: 78)
+                    GoldBall(size: 80)
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.system(size: 30))
-                        .foregroundStyle(p.isNight ? p.top : .white).offset(x: player.isPlaying ? 0 : 2)
+                        .foregroundStyle(goldInk).offset(x: player.isPlaying ? 0 : 2)
                 }
             }
+            .buttonStyle(Pressable())
             .accessibilityLabel(settings.t(player.isPlaying ? "pause" : "play"))
             .accessibilityIdentifier("playPause")
             Button { player.next() } label: {

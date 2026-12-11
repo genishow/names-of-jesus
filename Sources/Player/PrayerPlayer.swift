@@ -41,6 +41,8 @@ final class PrayerPlayer: ObservableObject {
     private let bellNode = AVAudioPlayerNode()
     private let music = MusicLayer()
     private let bellSound = Sound.bell()
+    /// For the light on the screen: when each part began, and how loud the voice is.
+    let aura = Aura()
     private var silences: [AVAudioFrameCount: AVAudioPCMBuffer] = [:]
     private var wired = false
 
@@ -264,11 +266,14 @@ final class PrayerPlayer: ObservableObject {
             titleCard = nil
             phase = .listen
             setIndex(part.item)
+            aura.mark(.name, length: part.duration)
         case .repeating(let n):
             phase = .repeating(n)
             pulse += 1
+            aura.mark(.repeatSlot, length: part.duration)
         case .meaning:
             phase = .meaning
+            aura.mark(.meaning, length: part.duration)
         case .pause:
             phase = .pause
             scheduleWhatFollows(part.item)
@@ -441,12 +446,32 @@ final class PrayerPlayer: ObservableObject {
 
     // MARK: Engine and session
 
+    /// The block that measures the voice. It runs on the sound thread, so it is made outside the main actor.
+    nonisolated private static func meter(_ aura: Aura) -> AVAudioNodeTapBlock {
+        return { buffer, _ in
+            guard let samples = buffer.floatChannelData?[0] else { return }
+            let count = Int(buffer.frameLength)
+            guard count > 0 else { return }
+            var sum: Float = 0
+            var i = 0
+            while i < count {
+                let v = samples[i]
+                sum += v * v
+                i += 4
+            }
+            let rms = (sum / Float((count + 3) / 4)).squareRoot()
+            aura.level = min(1, rms * 5)
+        }
+    }
+
     private func startEngine() -> Bool {
         if !wired {
             engine.attach(voice); engine.attach(bellNode)
             engine.connect(voice, to: engine.mainMixerNode, format: Sound.format)
             engine.connect(bellNode, to: engine.mainMixerNode, format: Sound.format)
             bellNode.volume = 0.9
+            // Measures how loud the voice is, for the light on the screen. It changes nothing in the sound.
+            voice.installTap(onBus: 0, bufferSize: 2048, format: Sound.format, block: PrayerPlayer.meter(aura))
             wired = true
         }
         do {

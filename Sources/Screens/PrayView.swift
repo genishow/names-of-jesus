@@ -45,13 +45,9 @@ struct PrayView: View {
             model.continueOrPlayAll()
         } label: {
             ZStack {
-                Halo(pulse: 0, slot: 2).frame(width: 230, height: 230)
-                Ripples(inner: 62).frame(width: 230, height: 230)
-                Circle().fill(p.goldFill).frame(width: 124, height: 124)
-                    .overlay(Circle().strokeBorder(p.goldLight.opacity(0.7), lineWidth: 1))
-                    .shadow(color: p.gold.opacity(p.isNight ? 0.6 : 0.35), radius: 26)
-                Image(systemName: "play.fill").font(.system(size: 42)).foregroundStyle(p.isNight ? p.top : .white)
-                    .offset(x: 4)
+                // The gold ball is drawn by hand, with its Play mark. The clear circle is what the finger presses.
+                GoldOrb(radius: 62).frame(width: 230, height: 250)
+                Circle().fill(Color.white.opacity(0.001)).frame(width: 150, height: 150)
             }
             .overlay(alignment: .bottom) {
                 Text(settings.t(continues ? "continue" : "play_all")).font(.subheadline.weight(.medium)).foregroundStyle(p.second)
@@ -84,8 +80,11 @@ struct PrayView: View {
                     Button {
                         model.play(.single(e.id))
                     } label: {
-                        Image(systemName: "play.circle").font(.system(size: 34, weight: .light)).foregroundStyle(p.gold)
-                            .frame(width: 48, height: 48)
+                        ZStack {
+                            GoldBall(size: 38)
+                            Image(systemName: "play.fill").font(.system(size: 13)).foregroundStyle(goldInk).offset(x: 1.5)
+                        }
+                        .frame(width: 48, height: 48)
                     }
                     .accessibilityLabel(settings.t("play"))
                     .accessibilityIdentifier("playNameOfDay")
@@ -112,8 +111,15 @@ struct PrayView: View {
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
                     Text(String(count)).font(.subheadline.monospacedDigit()).foregroundStyle(p.second)
-                    Image(systemName: c.isSilent ? "eye" : (open ? "play.fill" : "lock"))
-                        .font(.footnote).foregroundStyle(open ? p.gold : p.second).frame(width: 22)
+                    if open && !c.isSilent {
+                        ZStack {
+                            GoldBall(size: 26)
+                            Image(systemName: "play.fill").font(.system(size: 9)).foregroundStyle(goldInk).offset(x: 1)
+                        }
+                    } else {
+                        Image(systemName: c.isSilent ? "eye" : "lock")
+                            .font(.footnote).foregroundStyle(open ? p.gold : p.second).frame(width: 26)
+                    }
                 }
             }
         }

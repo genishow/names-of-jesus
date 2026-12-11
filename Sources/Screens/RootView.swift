@@ -91,7 +91,7 @@ struct TabBar: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Rectangle().fill(p.line).frame(height: 0.5)
+            Rectangle().fill(Color.white.opacity(p.isNight ? 0.22 : 0.6)).frame(height: 0.5)
             HStack {
                 item(.pray, "tab_pray", "sun.max")
                 item(.names, "tab_names", "text.book.closed")
@@ -99,7 +99,8 @@ struct TabBar: View {
             }
             .padding(.top, 6)
         }
-        .background(p.bottom.opacity(0.92).ignoresSafeArea(edges: .bottom))
+        .background(LinearGradient(colors: [p.bottom.opacity(0.80), p.top.opacity(0.96)], startPoint: .top, endPoint: .bottom)
+            .ignoresSafeArea(edges: .bottom))
     }
 
     private func item(_ tab: AppModel.Tab, _ key: String, _ icon: String) -> some View {

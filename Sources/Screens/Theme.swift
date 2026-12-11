@@ -14,10 +14,10 @@ struct Palette {
 
     // The gold of Dawn is a shade deeper than the document's #A9772B, which reaches only 3.2 to 1
     // as text on the Dawn background. #8A5F1E keeps at least 4.5 to 1 on the gradient and on cards.
-    // Night is a deeper, stronger blue than the document's #0E1424 to #1A2238, and its gold is brighter
-    // than #E2B866: the owner liked the blue and asked for colours that pop.
-    static let night = Palette(top: Color(hex: 0x081230), bottom: Color(hex: 0x142A66), card: Color(hex: 0x22367A).opacity(0.55),
-                               text: Color(hex: 0xFBF5E6), second: Color(hex: 0xBCC6E6), gold: Color(hex: 0xF2C04E),
+    // Night is a deeper blue than the document's #0E1424 to #1A2238, and its gold a little brighter than
+    // #E2B866: the look the owner chose from the previews.
+    static let night = Palette(top: Color(hex: 0x060D2A), bottom: Color(hex: 0x12235C), card: Color(hex: 0x283E8C).opacity(0.40),
+                               text: Color(hex: 0xF7F1E2), second: Color(hex: 0xB9C4E4), gold: Color(hex: 0xEBC267),
                                halo: Color(hex: 0xF3D9A0).opacity(0.38), line: Color.white.opacity(0.10), isNight: true)
     static let dawn = Palette(top: Color(hex: 0xFBF6EC), bottom: Color(hex: 0xF3E7D6), card: Color.white.opacity(0.75),
                               text: Color(hex: 0x2B2118), second: Color(hex: 0x6E6152), gold: Color(hex: 0x8A5F1E),
@@ -61,15 +61,26 @@ struct Card<Content: View>: View {
     @Environment(\.palette) private var p
     var padding: CGFloat = 18
     @ViewBuilder var content: Content
+
+    private var glass: LinearGradient {
+        p.isNight
+            ? LinearGradient(colors: [Color(hex: 0x7896EB).opacity(0.30), Color(hex: 0x283E8C).opacity(0.34), Color(hex: 0x101C50).opacity(0.50)],
+                             startPoint: .topLeading, endPoint: .bottomTrailing)
+            : LinearGradient(colors: [Color.white.opacity(0.85), Color.white.opacity(0.70)], startPoint: .top, endPoint: .bottom)
+    }
+
     var body: some View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(p.card, in: RoundedRectangle(cornerRadius: Layout.corner, style: .continuous))
+            .background(glass, in: RoundedRectangle(cornerRadius: Layout.corner, style: .continuous))
+            // The light top edge and the dark lower edge make the card look like thick glass.
             .overlay(RoundedRectangle(cornerRadius: Layout.corner, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [p.goldLight.opacity(0.70), p.gold.opacity(0.08), p.gold.opacity(0.40)],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.7))
-            .shadow(color: .black.opacity(p.isNight ? 0.18 : 0.06), radius: 14, y: 6)
+                .strokeBorder(LinearGradient(colors: [Color.white.opacity(p.isNight ? 0.38 : 0.9), Color.white.opacity(0),
+                                                      Color.black.opacity(p.isNight ? 0.30 : 0.05)],
+                                             startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
+            .overlay(CardEdge())
+            .shadow(color: Color(hex: 0x02061E).opacity(p.isNight ? 0.55 : 0.10), radius: 16, y: 12)
     }
 }
 
