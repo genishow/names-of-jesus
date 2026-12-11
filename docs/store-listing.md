@@ -4,7 +4,29 @@ Prepared from section 17 of the build document. You send the app to Apple yourse
 
 **Name:** Names of Jesus: Prayer (created in App Store Connect; the name under the icon stays "Names of Jesus")
 
-**Subtitle:** Pray the names of Jesus
+**Subtitle:** Christian Meditation & Sleep
+
+The subtitle is searched by Apple, so it carries new words. "Names", "Jesus" and "Prayer" are already
+in the name and are not repeated.
+
+**Keywords** (99 of 100 characters, no spaces, no word that is already in the name or subtitle):
+
+```
+christ,god,bible,daily,devotional,amharic,ethiopian,orthodox,hebrew,greek,yeshua,calm,worship,faith
+```
+
+**Category:** Lifestyle first, Reference second. Check what the strongest prayer apps use before sending.
+
+**Promotional text** (can be changed at any time without a new review):
+Press Play and pray the names of Jesus, each in the language of the old book it comes from.
+
+## What brings downloads
+
+1. Real voices. Robot voices will earn bad reviews.
+2. The first three screenshots. Most people decide from them alone.
+3. Ratings. The app already asks for a review at a good moment.
+4. The words above. Look at them again every few weeks in App Store Connect, under App Analytics.
+5. The 27 EU countries are switched off for now. Turning them on later adds many people.
 
 ## Description
 
